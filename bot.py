@@ -1,7 +1,7 @@
 import telebot
 from telebot import types
 
-TOKEN="9130858292:AAHR1NfSC_ekVkjGKbVZq3MINREMJb6naDA"
+TOKEN="9130858292:AAGLz5FyZHvakLJg0_V51msflCfUxYDgAns"
 ADMIN_ID = None
 bot = telebot.TeleBot(TOKEN)
 
