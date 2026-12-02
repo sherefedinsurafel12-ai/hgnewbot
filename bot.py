@@ -28,8 +28,12 @@ def start_game(message):
     user_state[chat_id] = "waiting_phone"
     bot.send_message(
         chat_id,
-        "📱 መጀመሪያ መመዝገብ አለብህ!\nእባክዎ ስልክ ቁጥርዎን ያስገቡ (format:"
-        " 09XXXXXXXX):",
+        "📱💳 መጀመሪያ መመዝገብ አለብህ!\n\n"
+        "እባክዎ **ቴሌብር (Telebirr)** ወይም **ንግድ ባንክ (CBE)** የሚጠቀሙበትን"
+        " ስልክ ቁጥር ያስገቡ (format: `09XXXXXXXX`)።\n"
+        "ይህ ቁጥር በኋላ ዲፖዚት (Deposit) እና ዊዝድሮ (Withdraw) ሲያደርጉ"
+        " ይጠቅምዎታል።",
+        parse_mode="Markdown",
     )
   else:
     send_main_menu(chat_id)
@@ -44,11 +48,18 @@ def register_phone(message):
   if phone.isdigit() and len(phone) in (9, 10, 12, 13):
     registered_users[chat_id] = phone
     user_state.pop(chat_id, None)
-    bot.send_message(chat_id, "✅ ምዝገባዎ ተሳክቷል!")
+    bot.send_message(
+        chat_id,
+        f"✅ ምዝገባዎ ተሳክቷል!\n📱 የተመዘገበ የቴሌብር / ባንክ ቁጥር፡ `{phone}`",
+        parse_mode="Markdown",
+    )
     send_main_menu(chat_id)
   else:
     bot.send_message(
-        chat_id, "❌ እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ (ለምሳሌ 0912345678):"
+        chat_id,
+        "❌ እባክዎ የቴሌብር ወይም ንግድ ባንክ የሚጠቀሙበትን ትክክለኛ ስልክ ቁጥር"
+        " ያስገቡ (ለምሳሌ `0912345678`)፦",
+        parse_mode="Markdown",
     )
 
 
@@ -69,13 +80,18 @@ def check_balance(message):
 
 @bot.message_handler(commands=["deposit"])
 def deposit_command(message):
-  user_state.pop(message.chat.id, None)
+  chat_id = message.chat.id
+  user_state.pop(chat_id, None)
+  saved_phone = registered_users.get(chat_id, "አልተመዘገበም")
   markup = types.InlineKeyboardMarkup()
   markup.add(
       types.InlineKeyboardButton("Telebirr", callback_data="method_telebirr")
   )
   bot.send_message(
-      message.chat.id, "💳 የማስገቢያ መንገድ ይምረጡ፦", reply_markup=markup
+      chat_id,
+      f"📱 የርስዎ ቁጥር፡ `{saved_phone}`\n💳 የማስገቢያ መንገድ ይምረጡ፦",
+      parse_mode="Markdown",
+      reply_markup=markup,
   )
 
 
@@ -117,8 +133,10 @@ def show_amounts(call):
 
 def send_payment_info(chat_id, amount_num, message_id=None):
   user_state[chat_id] = f"waiting_receipt:{amount_num}"
+  saved_phone = registered_users.get(chat_id, "አልተመዘገበም")
   text = (
-      f"📥 የሚያስገቡት መጠን፡ **{amount_num} ብር**\n\n"
+      f"📥 የሚያስገቡት መጠን፡ **{amount_num} ብር**\n"
+      f"📱 የተመዘገበ ቁጥርዎ፡ `{saved_phone}`\n\n"
       f"📱 **ቴሌብር ቁጥር፡** `0920824248`\n"
       f"👤 **ስም፡** Surafel\n\n"
       f"🧾 ብሩን ካስገቡ በኋላ የክፍያ SMS ወይም ደረሰኝ ይላኩ።"
@@ -173,6 +191,7 @@ def admin_decision(call):
 def receive_receipt(message):
   chat_id = message.chat.id
   amt = int(user_state[chat_id].split(":")[1])
+  saved_phone = registered_users.get(chat_id, "አልተመዘገበም")
   user_state.pop(chat_id, None)
   if ADMIN_ID:
     markup = types.InlineKeyboardMarkup()
@@ -186,8 +205,8 @@ def receive_receipt(message):
     )
     bot.send_message(
         ADMIN_ID,
-        f"📥 አዲስ የክፍያ ጥያቄ\n👤 User ID: `{chat_id}`\n💰 መጠን: **{amt}"
-        " ብር**",
+        f"📥 አዲስ የክፍያ ጥያቄ\n👤 User ID: `{chat_id}`\n📱 ቁጥር: `{saved_phone}`\n💰"
+        f" መጠን: **{amt} ብር**",
         parse_mode="Markdown",
         reply_markup=markup,
     )
