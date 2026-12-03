@@ -225,10 +225,7 @@ class _RenderHealthHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
-threading.Thread(
-    target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), _RenderHealthHandler).serve_forever(),
-    daemon=True,
-).start()
+threading.Thread(target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), _RenderHealthHandler).serve_forever(), daemon=True).start()
 
 print("Bot is running...")
 bot.infinity_polling(skip_pending=True)
