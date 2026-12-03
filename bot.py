@@ -214,6 +214,21 @@ def receive_receipt(message):
       chat_id, "⏳ ማስረጃዎ ደርሶናል፣ በአድሚን ሲረጋገጥ ሂሳብዎ ይሞላል።"
   )
 
+import os, threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
+
+class _RenderHealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"OK")
+    def log_message(self, format, *args):
+        pass
+
+threading.Thread(
+    target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), _RenderHealthHandler).serve_forever(),
+    daemon=True,
+).start()
 
 print("Bot is running...")
 bot.infinity_polling(skip_pending=True)
